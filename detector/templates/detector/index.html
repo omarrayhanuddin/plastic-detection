@@ -1,0 +1,329 @@
+{% extends "detector/base.html" %}
+{% load static %}
+
+{% block title %}Detect Plastic Waste · PlasticVision{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="relative overflow-hidden bg-gradient-to-b from-emerald-50 via-white to-gray-50">
+  <div class="pointer-events-none absolute -left-20 top-10 h-64 w-64 rounded-full bg-emerald-200/40 blur-3xl" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full bg-teal-200/40 blur-3xl" aria-hidden="true"></div>
+
+  <div class="relative mx-auto max-w-4xl px-4 pb-10 pt-14 text-center sm:px-6 sm:pt-20">
+    <span class="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/80 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700 shadow-sm">
+      <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" aria-hidden="true"></span>
+      YOLOv8 · 5 plastic classes
+    </span>
+
+    <h1 class="mt-6 text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl">
+      Spot plastic waste
+      <span class="bg-gradient-to-r from-emerald-600 to-teal-500 bg-clip-text text-transparent">in every frame.</span>
+    </h1>
+
+    <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-gray-600 sm:text-lg">
+      Upload an image to detect and classify plastic waste using a fine-tuned YOLOv8 model.
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700"><span class="h-1.5 w-1.5 rounded-full bg-blue-500"></span>Plastic-Bottle</span>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-semibold text-green-700"><span class="h-1.5 w-1.5 rounded-full bg-green-500"></span>Plastic-Cup</span>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700"><span class="h-1.5 w-1.5 rounded-full bg-orange-500"></span>Plastic-Packet</span>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-purple-50 px-3 py-1 text-xs font-semibold text-purple-700"><span class="h-1.5 w-1.5 rounded-full bg-purple-500"></span>Plastic-Straw</span>
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700"><span class="h-1.5 w-1.5 rounded-full bg-gray-500"></span>Polythene</span>
+    </div>
+  </div>
+</section>
+
+<!-- Upload -->
+<section class="relative mx-auto -mt-2 w-full max-w-4xl px-4 pb-12 sm:px-6">
+  <div class="fade-up rounded-3xl border border-gray-200 bg-white p-5 shadow-soft sm:p-8">
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h2 class="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">Upload an image</h2>
+        <p class="mt-1 text-sm text-gray-500">JPG or PNG, up to 10 MB{% if max_image_megapixels %} and {{ max_image_megapixels }} megapixels{% endif %}.</p>
+      </div>
+      <span class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true">
+          <path d="M11.983 1.907a.75.75 0 0 0-1.292-.657l-8.5 9.5A.75.75 0 0 0 2.75 12h6.572l-1.305 6.093a.75.75 0 0 0 1.292.657l8.5-9.5A.75.75 0 0 0 17.25 8h-6.572l1.305-6.093Z"/>
+        </svg>
+        Fast CPU inference
+      </span>
+    </div>
+
+    <form id="upload-form" method="post" enctype="multipart/form-data" action="{% url 'detector:index' %}" class="space-y-5" novalidate>
+      {% csrf_token %}
+      <input id="image-input" name="image" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" class="sr-only" tabindex="-1" aria-hidden="true" required>
+
+      <div id="dropzone"
+           role="button" tabindex="0"
+           aria-label="Choose or drag and drop an image to detect plastic waste"
+           class="dropzone group relative flex min-h-[19rem] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50/70 px-5 py-10 text-center transition duration-200 hover:border-emerald-400 hover:bg-emerald-50/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2">
+
+        <div id="dropzone-placeholder" class="flex flex-col items-center">
+          <span class="grid h-16 w-16 place-items-center rounded-2xl bg-white text-emerald-600 shadow-sm ring-1 ring-gray-200 transition group-hover:scale-105 group-hover:ring-emerald-200">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="h-8 w-8" aria-hidden="true">
+              <path d="M12 16V4m0 0L8 8m4-4 4 4"/>
+              <path d="M20 15v3a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-3"/>
+            </svg>
+          </span>
+          <p class="mt-5 text-base font-semibold text-gray-800 sm:text-lg">
+            Drag &amp; drop an image here
+          </p>
+          <p class="mt-1.5 text-sm text-gray-500">
+            or <span class="font-semibold text-emerald-700 underline decoration-emerald-300 underline-offset-2">browse your device</span>
+          </p>
+          <p class="mt-4 text-xs font-medium uppercase tracking-[0.14em] text-gray-400">JPG · JPEG · PNG · Max 10 MB</p>
+        </div>
+
+        <div id="preview-wrap" class="hidden w-full">
+          <div class="mx-auto overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+            <img id="preview-image" src="" alt="Preview of the selected image" class="mx-auto max-h-80 w-auto object-contain">
+          </div>
+          <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+            <span id="file-meta" class="max-w-full truncate text-sm font-medium text-gray-500"></span>
+            <button type="button" id="clear-selection"
+                    class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 shadow-sm transition hover:border-gray-300 hover:text-gray-900">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-3.5 w-3.5" aria-hidden="true">
+                <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"/>
+              </svg>
+              Choose another
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p id="client-error" class="hidden items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert"></p>
+
+      <button type="submit" id="submit-button"
+              class="group inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 px-6 py-4 text-base font-bold text-white shadow-lg shadow-emerald-600/20 transition hover:from-emerald-700 hover:to-teal-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-80">
+        <svg id="submit-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+          <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+          <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+          <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <svg id="submit-spinner" class="hidden h-5 w-5 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z"></path>
+        </svg>
+        <span id="submit-label">Detect Plastic Waste</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- Feature cards -->
+  <div class="mt-8 grid gap-4 sm:grid-cols-3">
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+      <span class="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-600">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <path d="M8 8h.01M16 8h.01M8 16h.01M16 16h.01"/>
+        </svg>
+      </span>
+      <h3 class="mt-4 text-sm font-bold text-gray-900">Bounding boxes</h3>
+      <p class="mt-1 text-sm leading-relaxed text-gray-500">Each detected item is outlined and labelled directly on the image.</p>
+    </div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+      <span class="grid h-10 w-10 place-items-center rounded-xl bg-sky-50 text-sky-600">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h10"/>
+        </svg>
+      </span>
+      <h3 class="mt-4 text-sm font-bold text-gray-900">Class summary</h3>
+      <p class="mt-1 text-sm leading-relaxed text-gray-500">A table lists every class, its confidence score, and its box coordinates.</p>
+    </div>
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+      <span class="grid h-10 w-10 place-items-center rounded-xl bg-purple-50 text-purple-600">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M12 7v5l3 2"/>
+        </svg>
+      </span>
+      <h3 class="mt-4 text-sm font-bold text-gray-900">Saved history</h3>
+      <p class="mt-1 text-sm leading-relaxed text-gray-500">Every run is stored so you can revisit earlier detections any time.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    "use strict";
+
+    const MAX_BYTES = 10 * 1024 * 1024;
+    const VALID_EXTENSION = /\.(jpe?g|png)$/i;
+
+    const form = document.getElementById("upload-form");
+    const input = document.getElementById("image-input");
+    const dropzone = document.getElementById("dropzone");
+    const placeholder = document.getElementById("dropzone-placeholder");
+    const previewWrap = document.getElementById("preview-wrap");
+    const previewImage = document.getElementById("preview-image");
+    const fileMeta = document.getElementById("file-meta");
+    const clearButton = document.getElementById("clear-selection");
+    const errorBox = document.getElementById("client-error");
+    const submitButton = document.getElementById("submit-button");
+    const submitIcon = document.getElementById("submit-icon");
+    const submitSpinner = document.getElementById("submit-spinner");
+    const submitLabel = document.getElementById("submit-label");
+
+    if (!form || !input || !dropzone) {
+      return;
+    }
+
+    let previewUrl = null;
+    let dragDepth = 0;
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.classList.remove("hidden");
+      errorBox.classList.add("flex");
+    }
+
+    function hideError() {
+      errorBox.textContent = "";
+      errorBox.classList.add("hidden");
+      errorBox.classList.remove("flex");
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function releasePreview() {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+      }
+    }
+
+    function resetSelection() {
+      releasePreview();
+      input.value = "";
+      previewImage.removeAttribute("src");
+      previewWrap.classList.add("hidden");
+      placeholder.classList.remove("hidden");
+      dropzone.classList.remove("has-preview");
+      hideError();
+    }
+
+    function validateFile(file) {
+      if (!file) {
+        showError("Please choose an image first.");
+        return false;
+      }
+      if (!VALID_EXTENSION.test(file.name)) {
+        showError("Please choose a JPG, JPEG, or PNG image.");
+        return false;
+      }
+      if (file.size > MAX_BYTES) {
+        showError("That image is larger than 10 MB. Please choose a smaller file.");
+        return false;
+      }
+      return true;
+    }
+
+    function showPreview(file) {
+      hideError();
+      releasePreview();
+      previewUrl = URL.createObjectURL(file);
+      previewImage.src = previewUrl;
+      fileMeta.textContent = file.name + " · " + formatBytes(file.size);
+      placeholder.classList.add("hidden");
+      previewWrap.classList.remove("hidden");
+      dropzone.classList.add("has-preview");
+    }
+
+    input.addEventListener("change", function () {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (!validateFile(file)) {
+        resetSelection();
+        return;
+      }
+      showPreview(file);
+    });
+
+    dropzone.addEventListener("click", function (event) {
+      if (event.target.closest("#clear-selection")) return;
+      input.click();
+    });
+
+    dropzone.addEventListener("keydown", function (event) {
+      if (event.target !== dropzone) return;
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        input.click();
+      }
+    });
+
+    clearButton.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      resetSelection();
+    });
+
+    ["dragenter", "dragover"].forEach(function (name) {
+      dropzone.addEventListener(name, function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (name === "dragenter") dragDepth += 1;
+        dropzone.classList.add("dropzone-active");
+      });
+    });
+
+    dropzone.addEventListener("dragleave", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) dropzone.classList.remove("dropzone-active");
+    });
+
+    dropzone.addEventListener("drop", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      dragDepth = 0;
+      dropzone.classList.remove("dropzone-active");
+
+      const files = event.dataTransfer && event.dataTransfer.files;
+      if (!files || files.length === 0) return;
+
+      const file = files[0];
+      if (!validateFile(file)) return;
+
+      try {
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        input.files = transfer.files;
+      } catch (error) {
+        // DataTransfer is supported in all current browsers; if unavailable,
+        // the user can still pick the file through the file dialog.
+        input.value = "";
+        showError("Drag and drop is not supported here. Please click to browse instead.");
+        return;
+      }
+      showPreview(file);
+    });
+
+    form.addEventListener("submit", function (event) {
+      if (!input.files || input.files.length === 0) {
+        event.preventDefault();
+        showError("Please choose an image first.");
+        return;
+      }
+      submitButton.disabled = true;
+      submitIcon.classList.add("hidden");
+      submitSpinner.classList.remove("hidden");
+      submitLabel.textContent = "Detecting...";
+    });
+
+    // Clean up the object URL when the page unloads.
+    window.addEventListener("beforeunload", releasePreview);
+  })();
+</script>
+{% endblock %}

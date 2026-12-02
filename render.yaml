@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: plasticvision
+    runtime: python
+    plan: free
+    buildCommand: >-
+      (test -s detector/weights/best.onnx ||
+      (echo 'Missing detector/weights/best.onnx: run the local ONNX export first.' && exit 1)) &&
+      pip install -r requirements-render.txt &&
+      python manage.py collectstatic --noinput
+    startCommand: >-
+      python manage.py migrate --noinput &&
+      gunicorn plastic_detector.wsgi:application --bind 0.0.0.0:$PORT
+      --workers 1 --threads 1 --timeout 120
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DETECTOR_BACKEND
+        value: onnx

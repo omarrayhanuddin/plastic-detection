@@ -1,0 +1,7 @@
+django
+gunicorn
+whitenoise
+onnxruntime
+opencv-python-headless
+Pillow
+numpy

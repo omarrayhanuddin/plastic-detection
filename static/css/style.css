@@ -1,0 +1,83 @@
+/*
+ * PlasticVision - small custom tweaks on top of Tailwind CSS (CDN).
+ * Layout, colour, and spacing live in the templates; this file only handles
+ * states and motion that are awkward to express with utility classes alone.
+ */
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  text-rendering: optimizeLegibility;
+}
+
+/* Drag-and-drop highlight */
+.dropzone {
+  transition: border-color 180ms ease, background-color 180ms ease,
+    transform 180ms ease, box-shadow 180ms ease;
+}
+
+.dropzone.dropzone-active {
+  border-color: #10b981;
+  background-color: rgba(16, 185, 129, 0.06);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+  transform: scale(1.005);
+}
+
+.dropzone.has-preview {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+/* Gentle entrance for the upload card and result sections */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-up {
+  animation: fade-up 420ms ease-out both;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Tidy scrollbars in the detection summary tables */
+.overflow-x-auto::-webkit-scrollbar {
+  height: 6px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background-color: rgba(107, 114, 128, 0.25);
+  border-radius: 9999px;
+}
+
+/* Keep focus rings visible on keyboard navigation */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: none;
+}

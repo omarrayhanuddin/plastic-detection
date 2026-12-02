@@ -1,0 +1,13 @@
+# PlasticVision - Python dependencies
+#
+# Versions are intentionally unpinned so pip resolves the newest stable
+# releases at install time. See README.md ("Upgrading dependencies") for the
+# safe upgrade procedure and the APIs this project targets.
+django
+ultralytics
+torch
+torchvision
+opencv-python-headless
+Pillow
+numpy
+pyyaml

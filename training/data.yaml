@@ -1,0 +1,19 @@
+# PlasticVision-BD dataset configuration (YOLO format).
+#
+# Source: Mendeley Data, DOI 10.17632/wsxmhf8sgv.2 (CC BY 4.0).
+# The current v2 download is a Roboflow export with 15,104 augmented images
+# split into train/valid/test. The five class names are unchanged.
+#
+# train.py overrides `path` with the absolute path to training/datasets/ before
+# handing this configuration to Ultralytics.
+path: datasets
+train: PlasticVision-BD/train/images
+val: PlasticVision-BD/valid/images
+test: PlasticVision-BD/test/images
+
+names:
+  0: Plastic-Bottle
+  1: Plastic-Cup
+  2: Plastic-Packet
+  3: Plastic-Straw
+  4: Polythene

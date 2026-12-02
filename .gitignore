@@ -1,0 +1,37 @@
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*.pyc
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Django
+db.sqlite3
+*.sqlite3
+staticfiles/
+
+# Uploaded and generated media (user images, annotated results)
+media/
+
+# Datasets and training artefacts
+training/datasets/
+runs/
+training/runs/
+
+# Local PyTorch checkpoints. The smaller best.onnx export can be deployed.
+*.pt
+detector/weights/*.pt
+training/*.pt
+
+# Environment and secrets
+.env
+
+# Editor / OS noise
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
